@@ -17,13 +17,27 @@ import { ResourcePreview } from "./ResourcePreview";
 import { AddResource } from "./AddResource";
 import { EmptyState } from "./EmptyState";
 import { StaticExplorer } from "./StaticExplorer";
+import { AdminModal } from "./AdminModal";
+import {
+  subscribeToResources,
+  dbSaveResource,
+  dbUpdateResource,
+  dbDeleteResource,
+  subscribeToConnectionStatus,
+} from "@/utils/firebase";
 
 export function KnowledgeGraph() {
-  // State for library resources with local persistence
+  // State for library resources with local persistence & Firebase Realtime Database
   const [resources, setResources] = useState<Resource[]>([]);
   const [categories] = useState<Category[]>(CATEGORIES);
   const [technologies] = useState<Technology[]>(TECHNOLOGIES);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isDbConnected, setIsDbConnected] = useState(false);
+
+  // Admin permission state (Owner write-access vs Public visitor read-only)
+  const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_ADMIN_KEY || "taiyorath";
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   // Graph navigation state
   const [mode, setMode] = useState<GraphMode>("explore");
@@ -59,8 +73,44 @@ export function KnowledgeGraph() {
     favoritesOnly: false,
   });
 
-  // Load resources from localStorage or fall back to initial dataset
+  // Check saved admin session on mount
   useEffect(() => {
+    try {
+      const savedAuth = localStorage.getItem("vkg_admin_session");
+      if (savedAuth === "unlocked") {
+        setIsAdmin(true);
+      }
+    } catch {}
+  }, []);
+
+  // Admin unlock handler
+  const handleUnlockAdmin = useCallback(
+    (passcode: string) => {
+      if (passcode === ADMIN_PASSCODE) {
+        setIsAdmin(true);
+        localStorage.setItem("vkg_admin_session", "unlocked");
+        showToast("ADMIN ACCESS GRANTED: Full write & edit permissions active");
+        return true;
+      }
+      return false;
+    },
+    [ADMIN_PASSCODE, showToast]
+  );
+
+  // Admin toggle / lock handler
+  const handleToggleAdmin = useCallback(() => {
+    if (isAdmin) {
+      setIsAdmin(false);
+      localStorage.removeItem("vkg_admin_session");
+      showToast("ADMIN LOCKED: Switched to public visitor view (Read-only)");
+    } else {
+      setIsAdminModalOpen(true);
+    }
+  }, [isAdmin, showToast]);
+
+  // Load resources from Firebase Realtime Database with localStorage fallback
+  useEffect(() => {
+    // 1. Initial cached seed load for instant rendering
     try {
       const stored = localStorage.getItem("vkg_resources_archive");
       if (stored) {
@@ -68,19 +118,48 @@ export function KnowledgeGraph() {
         if (Array.isArray(parsed) && parsed.length > 0) {
           setResources(parsed);
           setIsLoaded(true);
-          return;
         }
       }
     } catch {
       // Fallback
     }
-    setResources(INITIAL_RESOURCES);
-    setIsLoaded(true);
+
+    if (!isLoaded) {
+      setResources(INITIAL_RESOURCES);
+      setIsLoaded(true);
+    }
+
+    // 2. Subscribe to live Firebase Realtime Database
+    const unsubscribe = subscribeToResources(
+      (remoteResources) => {
+        if (remoteResources && remoteResources.length > 0) {
+          setResources(remoteResources);
+          setIsDbConnected(true);
+        } else {
+          // Empty remote database - keeps initial resources
+          setIsDbConnected(true);
+        }
+      },
+      (error) => {
+        console.warn("RTDB sync error, running in local mode:", error);
+        setIsDbConnected(false);
+      }
+    );
+
+    // 3. Monitor connection status
+    const unsubConn = subscribeToConnectionStatus((connected) => {
+      setIsDbConnected(connected);
+    });
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+      if (unsubConn) unsubConn();
+    };
   }, []);
 
-  // Sync to localStorage
+  // Sync state to local storage backup
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || resources.length === 0) return;
     try {
       localStorage.setItem("vkg_resources_archive", JSON.stringify(resources));
     } catch {}
@@ -204,16 +283,43 @@ export function KnowledgeGraph() {
     []
   );
 
-  // Delete resource
-  const handleDeleteResource = useCallback((id: string) => {
-    setResources((prev) => prev.filter((r) => r.id !== id));
-    setSelectedNodeId(null);
-    showToast("Resource de-materialized from knowledge universe");
-  }, [showToast]);
+  // Open Add Resource modal with permission guard
+  const handleOpenAddResource = useCallback(() => {
+    if (!isAdmin) {
+      setIsAdminModalOpen(true);
+      return;
+    }
+    setEditResource(null);
+    setIsAddModalOpen(true);
+  }, [isAdmin]);
 
-  // Add or Edit resource
+  // Delete resource (Protected for Admin)
+  const handleDeleteResource = useCallback(
+    async (id: string) => {
+      if (!isAdmin) {
+        setIsAdminModalOpen(true);
+        return;
+      }
+      setResources((prev) => prev.filter((r) => r.id !== id));
+      setSelectedNodeId(null);
+      try {
+        await dbDeleteResource(id);
+      } catch (err) {
+        console.warn("DB delete note:", err);
+      }
+      showToast("Resource de-materialized from library");
+    },
+    [isAdmin, showToast]
+  );
+
+  // Add or Edit resource (Protected for Admin)
   const handleSaveResource = useCallback(
-    (data: Omit<Resource, "id" | "createdAt">, isEditId?: string) => {
+    async (data: Omit<Resource, "id" | "createdAt">, isEditId?: string) => {
+      if (!isAdmin) {
+        setIsAdminModalOpen(true);
+        return;
+      }
+
       if (isEditId) {
         // Edit existing
         setResources((prev) =>
@@ -223,6 +329,11 @@ export function KnowledgeGraph() {
               : r
           )
         );
+        try {
+          await dbUpdateResource(isEditId, data);
+        } catch (err) {
+          console.warn("Firebase update note:", err);
+        }
         showToast(`Resource '${data.title}' metadata updated`);
       } else {
         // Create new resource
@@ -234,6 +345,11 @@ export function KnowledgeGraph() {
         };
 
         setResources((prev) => [newResource, ...prev]);
+        try {
+          await dbSaveResource(newResource);
+        } catch (err) {
+          console.warn("Firebase save note:", err);
+        }
         soundEngine.playSpawnPortal();
         showToast(`'${data.title}' manifested into ${data.category.toUpperCase()} cluster`);
 
@@ -243,7 +359,7 @@ export function KnowledgeGraph() {
         }, 300);
       }
     },
-    [showToast]
+    [isAdmin, showToast]
   );
 
   // Restore seed dataset if empty
@@ -314,10 +430,7 @@ export function KnowledgeGraph() {
         }}
         isFilterOpen={isFilterOpen}
         onToggleFilters={() => setIsFilterOpen(!isFilterOpen)}
-        onOpenAddResource={() => {
-          setEditResource(null);
-          setIsAddModalOpen(true);
-        }}
+        onOpenAddResource={handleOpenAddResource}
         onResetView={handleResetView}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
@@ -328,6 +441,9 @@ export function KnowledgeGraph() {
         onSelectCategory={handleSelectCategoryFromNav}
         hasActiveFilters={hasActiveFilters}
         hasSelectedNode={Boolean(selectedNode)}
+        isAdmin={isAdmin}
+        onToggleAdmin={handleToggleAdmin}
+        isDbConnected={isDbConnected}
       />
 
       {/* Filter Panel Flyout */}
@@ -344,7 +460,7 @@ export function KnowledgeGraph() {
       {/* Main Experience: 3D Universe or 2D Schematic */}
       {resources.length === 0 ? (
         <EmptyState
-          onAddResource={() => setIsAddModalOpen(true)}
+          onAddResource={handleOpenAddResource}
           onLoadSeedData={handleLoadSeedData}
         />
       ) : is2DMode ? (
@@ -392,6 +508,7 @@ export function KnowledgeGraph() {
           setEditResource(res);
           setIsAddModalOpen(true);
         }}
+        isAdmin={isAdmin}
       />
 
       {/* Full Browser-like Preview Modal */}
@@ -421,6 +538,13 @@ export function KnowledgeGraph() {
         categories={categories}
         technologies={technologies}
         editResource={editResource}
+      />
+
+      {/* Admin Passcode Modal */}
+      <AdminModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        onUnlock={handleUnlockAdmin}
       />
 
       {/* Subtle Bottom Ambient Info Bar */}

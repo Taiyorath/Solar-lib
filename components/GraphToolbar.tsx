@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, SlidersHorizontal, RotateCcw, Volume2, VolumeX, Search, X, Layers } from "lucide-react";
+import { Plus, SlidersHorizontal, RotateCcw, Volume2, VolumeX, Search, X, Layers, ShieldCheck, Lock } from "lucide-react";
 import { SearchBar } from "./SearchBar";
 import { GraphModeSwitcher } from "./GraphModeSwitcher";
 import { GraphMode, Category } from "@/types";
@@ -26,6 +26,9 @@ interface GraphToolbarProps {
   onSelectCategory: (categoryId: string) => void;
   hasActiveFilters: boolean;
   hasSelectedNode: boolean;
+  isAdmin?: boolean;
+  onToggleAdmin?: () => void;
+  isDbConnected?: boolean;
 }
 
 export function GraphToolbar({
@@ -48,6 +51,9 @@ export function GraphToolbar({
   onSelectCategory,
   hasActiveFilters,
   hasSelectedNode,
+  isAdmin = false,
+  onToggleAdmin,
+  isDbConnected = false,
 }: GraphToolbarProps) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
@@ -69,6 +75,17 @@ export function GraphToolbar({
                 </span>
                 <span className="hidden md:inline text-[9px] font-mono-tech text-[#7F8988]">
                   v2.4
+                </span>
+                <span
+                  className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8px] font-mono-tech ${
+                    isDbConnected
+                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                      : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  }`}
+                  title={isDbConnected ? "Firebase Realtime Database Connected" : "Local Mode"}
+                >
+                  <span className={`w-1 h-1 rounded-full ${isDbConnected ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
+                  <span>{isDbConnected ? "RTDB" : "LOCAL"}</span>
                 </span>
               </div>
             </div>
@@ -136,10 +153,38 @@ export function GraphToolbar({
               )}
             </button>
 
+            {/* Admin Key / Mode Toggle */}
+            <button
+              onClick={onToggleAdmin}
+              className={`flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border text-[10px] font-mono-tech transition-all backdrop-blur-md ${
+                isAdmin
+                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
+                  : "bg-[#0D1114]/85 border-white/10 text-[#7F8988] hover:text-[#F1F3F2] hover:bg-white/5"
+              }`}
+              title={isAdmin ? "Admin Access Active (Click to Lock)" : "Visitor View (Click to Authenticate Admin)"}
+            >
+              {isAdmin ? (
+                <>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="hidden md:inline">ADMIN</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5 text-[#7F8988]" />
+                  <span className="hidden md:inline">VISITOR</span>
+                </>
+              )}
+            </button>
+
             {/* Add Resource Button */}
             <button
               onClick={onOpenAddResource}
-              className="flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg bg-[#38BDF8] hover:bg-[#38BDF8]/90 text-[#070809] font-medium text-[11px] font-mono-tech tracking-wider transition-all shadow-[0_0_15px_-2px_rgba(56,189,248,0.5)] active:scale-95"
+              className={`flex items-center gap-1 px-2.5 py-1.5 sm:px-3.5 sm:py-1.5 rounded-lg font-medium text-[11px] font-mono-tech tracking-wider transition-all active:scale-95 ${
+                isAdmin
+                  ? "bg-[#38BDF8] hover:bg-[#38BDF8]/90 text-[#070809] shadow-[0_0_15px_-2px_rgba(56,189,248,0.5)]"
+                  : "bg-[#0D1114]/85 hover:bg-white/10 text-[#CBD5E1] border border-white/10"
+              }`}
+              title={isAdmin ? "Add New Resource" : "Admin Key Required to Add"}
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden xs:inline">Add</span>

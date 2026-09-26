@@ -12,6 +12,7 @@ interface ResourcePanelProps {
   onToggleFavorite: (resourceId: string) => void;
   onDeleteResource: (resourceId: string) => void;
   onEditResource: (resource: Resource) => void;
+  isAdmin?: boolean;
 }
 
 export function ResourcePanel({
@@ -23,6 +24,7 @@ export function ResourcePanel({
   onToggleFavorite,
   onDeleteResource,
   onEditResource,
+  isAdmin = false,
 }: ResourcePanelProps) {
   if (!node) return null;
 
@@ -202,24 +204,26 @@ export function ResourcePanel({
           </div>
         )}
 
-        {/* Footer actions */}
-        <div className="flex items-center justify-end gap-2 mt-3 pt-2 text-[10px] font-mono-tech text-[#7F8988]">
-          <button
-            onClick={() => onEditResource(res)}
-            className="hover:text-[#F1F3F2] flex items-center gap-1 transition-colors"
-          >
-            <Edit3 className="w-3 h-3" />
-            <span>EDIT</span>
-          </button>
-          <span>·</span>
-          <button
-            onClick={() => onDeleteResource(res.id)}
-            className="hover:text-red-400 flex items-center gap-1 transition-colors"
-          >
-            <Trash2 className="w-3 h-3" />
-            <span>DELETE</span>
-          </button>
-        </div>
+        {/* Footer actions (Protected for Admin) */}
+        {isAdmin && (
+          <div className="flex items-center justify-end gap-2 mt-3 pt-2 text-[10px] font-mono-tech text-[#7F8988]">
+            <button
+              onClick={() => onEditResource(res)}
+              className="hover:text-[#F1F3F2] flex items-center gap-1 transition-colors"
+            >
+              <Edit3 className="w-3 h-3" />
+              <span>EDIT</span>
+            </button>
+            <span>·</span>
+            <button
+              onClick={() => onDeleteResource(res.id)}
+              className="hover:text-red-400 flex items-center gap-1 transition-colors"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>DELETE</span>
+            </button>
+          </div>
+        )}
       </aside>
     );
   }
