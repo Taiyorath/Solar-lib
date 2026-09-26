@@ -40,16 +40,20 @@ export function useGraph({
     calculatedNodes.push(centerNode);
     map.set(centerNode.id, centerNode);
 
-    // Category Nodes
-    const categoryRadius = mode === "map" ? 24 : 20;
-    const catCount = categories.length;
+    // Celestial Orbital Zones (Solar system concentric planetary architecture)
+    const ORBITAL_RADII = [16, 24, 32, 42, 52];
 
     categories.forEach((cat, index) => {
-      const angle = (index / catCount) * Math.PI * 2;
-      const x = Math.cos(angle) * categoryRadius;
-      const z = Math.sin(angle) * categoryRadius;
-      // In explore mode, give gentle alternating Y height for 3D depth; in map mode, flat Y=0
-      const y = mode === "map" ? 0 : Math.sin(angle * 2) * 3;
+      // Map category to a specific orbital track
+      const orbitIndex = index % ORBITAL_RADII.length;
+      const baseRadius = ORBITAL_RADII[orbitIndex];
+      // Golden angle distribution around orbit so planets spread out beautifully
+      const angle = (index * 2.39996) + (orbitIndex * 0.45);
+
+      const x = Math.cos(angle) * baseRadius;
+      const z = Math.sin(angle) * baseRadius;
+      // Gentle vertical wave for 3D depth in explore mode; flat on ecliptic in map mode
+      const y = mode === "map" ? 0 : Math.sin(angle * 2) * 2.2;
 
       const catResources = resources.filter((r) => r.category === cat.id);
 
@@ -125,8 +129,8 @@ export function useGraph({
       });
     });
 
-    // Technology Nodes: Orbiting in an outer sphere/ring
-    const techRadius = mode === "map" ? 38 : 34;
+    // Technology Nodes: Orbiting in outer celestial realm
+    const techRadius = mode === "map" ? 62 : 56;
     const techCount = technologies.length;
 
     technologies.forEach((tech, index) => {

@@ -11,46 +11,55 @@ interface UseGraphCameraProps {
 
 export function CameraController({ mode, selectedNode, controlsRef }: UseGraphCameraProps) {
   const { camera } = useThree();
-  const targetCamPos = useRef(new THREE.Vector3(0, 22, 48));
+  const targetCamPos = useRef(new THREE.Vector3(0, 24, 52));
   const targetLookAt = useRef(new THREE.Vector3(0, 0, 0));
-  const isTransitioning = useRef(false);
+  const isTransitioning = useRef(true);
+
+  // When user interacts with OrbitControls (drag with mouse pad, pinch zoom, wheel),
+  // immediately stop programmatic camera lerp so controls have 100% free responsiveness!
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    const handleUserInteracting = () => {
+      isTransitioning.current = false;
+    };
+
+    controls.addEventListener("start", handleUserInteracting);
+    return () => {
+      controls.removeEventListener("start", handleUserInteracting);
+    };
+  }, [controlsRef]);
 
   // Update target when selected node or mode changes
   useEffect(() => {
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const mobileFactor = isMobile ? 1.45 : 1.0;
+    const mobileFactor = isMobile ? 1.4 : 1.0;
 
     if (selectedNode) {
-      // Focus on selected node
       const [nx, ny, nz] = selectedNode.position;
       targetLookAt.current.set(nx, ny, nz);
 
       if (selectedNode.type === "resource") {
-        // Close-up offset for resource node
-        const dist = (isMobile ? 11 : 8);
+        const dist = isMobile ? 12 : 9;
         targetCamPos.current.set(nx + (isMobile ? 2 : 4), ny + (isMobile ? 3 : 2.5), nz + dist);
       } else if (selectedNode.type === "category") {
-        // Frame the category cluster
-        targetCamPos.current.set(nx * 1.35 * mobileFactor, (ny + 8) * mobileFactor, nz * 1.35 * mobileFactor);
+        targetCamPos.current.set(nx * 1.35 * mobileFactor, (ny + 10) * mobileFactor, nz * 1.35 * mobileFactor);
       } else if (selectedNode.type === "technology") {
-        targetCamPos.current.set(nx * 1.2 * mobileFactor, (ny + 6) * mobileFactor, nz * 1.2 * mobileFactor);
+        targetCamPos.current.set(nx * 1.2 * mobileFactor, (ny + 8) * mobileFactor, nz * 1.2 * mobileFactor);
       } else {
-        // Center node
-        targetCamPos.current.set(0, 10 * mobileFactor, 26 * mobileFactor);
+        targetCamPos.current.set(0, 14 * mobileFactor, 32 * mobileFactor);
       }
       isTransitioning.current = true;
     } else {
-      // No node selected, adapt to graph mode
       if (mode === "map") {
-        // Orthographic-like top-down overview
-        targetCamPos.current.set(0, 56 * mobileFactor, 3);
+        targetCamPos.current.set(0, 65 * mobileFactor, 4);
         targetLookAt.current.set(0, 0, 0);
       } else if (mode === "focus") {
-        targetCamPos.current.set(0, 18 * mobileFactor, 32 * mobileFactor);
+        targetCamPos.current.set(0, 22 * mobileFactor, 38 * mobileFactor);
         targetLookAt.current.set(0, 0, 0);
       } else {
-        // Explore mode: wide cinematic 3D perspective
-        targetCamPos.current.set(0, 20 * mobileFactor, 48 * mobileFactor);
+        targetCamPos.current.set(0, 25 * mobileFactor, 54 * mobileFactor);
         targetLookAt.current.set(0, 0, 0);
       }
       isTransitioning.current = true;
@@ -60,16 +69,17 @@ export function CameraController({ mode, selectedNode, controlsRef }: UseGraphCa
   useFrame((_, delta) => {
     if (!controlsRef.current) return;
 
-    // Smooth lerp camera position and controls target
-    const lerpFactor = Math.min(delta * 2.8, 1);
-    camera.position.lerp(targetCamPos.current, lerpFactor);
+    if (isTransitioning.current) {
+      const lerpFactor = Math.min(delta * 3.2, 1);
+      camera.position.lerp(targetCamPos.current, lerpFactor);
+      controlsRef.current.target.lerp(targetLookAt.current, lerpFactor);
 
-    controlsRef.current.target.lerp(targetLookAt.current, lerpFactor);
-    controlsRef.current.update();
-
-    if (camera.position.distanceTo(targetCamPos.current) < 0.1) {
-      isTransitioning.current = false;
+      if (camera.position.distanceTo(targetCamPos.current) < 0.15) {
+        isTransitioning.current = false;
+      }
     }
+
+    controlsRef.current.update();
   });
 
   return null;

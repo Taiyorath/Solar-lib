@@ -11,6 +11,9 @@ import { ResourceNode } from "./ResourceNode";
 import { TechnologyNode } from "./TechnologyNode";
 import { ConnectionLines } from "./ConnectionLines";
 import { CameraController } from "./CameraController";
+import { OrbitalRings } from "./OrbitalRings";
+import { AsteroidBelt } from "./AsteroidBelt";
+import { Constellations } from "./Constellations";
 
 interface GraphSceneProps {
   nodes: GraphNode[];
@@ -25,54 +28,111 @@ interface GraphSceneProps {
   isModalActive?: boolean;
 }
 
+// Nebula-like deep-space particle cloud
+function NebulaClouds() {
+  const ref = useRef<THREE.Points>(null);
+
+  const positions = useMemo(() => {
+    const coords = new Float32Array(2400 * 3);
+    for (let i = 0; i < 2400; i++) {
+      // Distribute in a thick disc + halo arrangement
+      const r = 20 + Math.random() * 80;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = (Math.random() - 0.5) * Math.PI * 0.6;
+      coords[i * 3] = r * Math.cos(theta) * Math.cos(phi);
+      coords[i * 3 + 1] = r * Math.sin(phi) * (Math.random() > 0.5 ? 1 : -1);
+      coords[i * 3 + 2] = r * Math.sin(theta) * Math.cos(phi);
+    }
+    return coords;
+  }, []);
+
+  const colors = useMemo(() => {
+    const col = new Float32Array(2400 * 3);
+    const palette = [
+      new THREE.Color("#1E3A5F"), // deep blue
+      new THREE.Color("#0D1B2A"), // space black
+      new THREE.Color("#38BDF8"), // cyan accent
+      new THREE.Color("#818CF8"), // indigo
+      new THREE.Color("#2D1B47"), // purple
+    ];
+    for (let i = 0; i < 2400; i++) {
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      col[i * 3] = c.r * (0.5 + Math.random() * 0.7);
+      col[i * 3 + 1] = c.g * (0.5 + Math.random() * 0.7);
+      col[i * 3 + 2] = c.b * (0.5 + Math.random() * 0.7);
+    }
+    return col;
+  }, []);
+
+  useFrame((_, delta) => {
+    if (ref.current) {
+      ref.current.rotation.y += delta * 0.008;
+    }
+  });
+
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" count={2400} array={positions} itemSize={3} />
+        <bufferAttribute attach="attributes-color" count={2400} array={colors} itemSize={3} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.22}
+        vertexColors
+        transparent
+        opacity={0.28}
+        sizeAttenuation
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
 // Background atmospheric ambient particles and distant grid
 function AtmosphericEnvironment({ isIdle }: { isIdle: boolean }) {
   const pointsRef = useRef<THREE.Points>(null);
 
-  // Generate 800 subtle floating data dust particles
+  // Generate subtle floating data-dust particles in the inner zone
   const particlePositions = useMemo(() => {
-    const coords = new Float32Array(800 * 3);
-    for (let i = 0; i < 800; i++) {
-      coords[i * 3] = (Math.random() - 0.5) * 120;
-      coords[i * 3 + 1] = (Math.random() - 0.5) * 70;
-      coords[i * 3 + 2] = (Math.random() - 0.5) * 120;
+    const coords = new Float32Array(600 * 3);
+    for (let i = 0; i < 600; i++) {
+      const r = 3 + Math.random() * 18;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = (Math.random() - 0.5) * Math.PI;
+      coords[i * 3] = r * Math.cos(theta) * Math.cos(phi);
+      coords[i * 3 + 1] = r * Math.sin(phi);
+      coords[i * 3 + 2] = r * Math.sin(theta) * Math.cos(phi);
     }
     return coords;
   }, []);
 
   useFrame((_, delta) => {
     if (pointsRef.current && isIdle) {
-      pointsRef.current.rotation.y += delta * 0.015;
+      pointsRef.current.rotation.y += delta * 0.012;
     }
   });
 
   return (
     <group>
-      {/* Distant atmospheric particles */}
+      {/* Inner atmospheric mist */}
       <points ref={pointsRef}>
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={800}
+            count={600}
             array={particlePositions}
             itemSize={3}
           />
         </bufferGeometry>
         <pointsMaterial
-          size={0.12}
-          color="#A3ADA9"
+          size={0.08}
+          color="#7DD3FC"
           transparent
-          opacity={0.35}
+          opacity={0.22}
           sizeAttenuation
           depthWrite={false}
         />
       </points>
-
-      {/* Subtle floor grid reference */}
-      <gridHelper
-        args={[100, 50, "#1E262C", "#0D1114"]}
-        position={[0, -12, 0]}
-      />
     </group>
   );
 }
@@ -87,6 +147,7 @@ function WorldContent({
   onSelectNode,
   onOpenPreview,
   isModalActive = false,
+  mode,
 }: {
   nodes: GraphNode[];
   connections: GraphConnection[];
@@ -96,19 +157,51 @@ function WorldContent({
   onSelectNode: (node: GraphNode) => void;
   onOpenPreview: (node: GraphNode) => void;
   isModalActive?: boolean;
+  mode: GraphMode;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    // If a node is selected, keep still; otherwise gentle cosmic rotation
+    // Gentle cosmic rotation only when idle and no node selected
     if (groupRef.current && !selectedNode) {
-      groupRef.current.rotation.y += delta * 0.02;
+      groupRef.current.rotation.y += delta * 0.018;
     }
   });
 
+  // Orbital radii matching useGraph.ts ORBITAL_RADII + tech ring
+  const categoryOrbits = [16, 24, 32, 42, 52];
+  const techRingRadius = 60;
+  // Asteroid belt sits between categories and tech nodes
+  const asteroidInner = 54;
+  const asteroidOuter = 59;
+
   return (
     <group ref={groupRef}>
-      {/* Relationships lines */}
+      {/* ── COSMETIC LAYER: Solar system orbital architecture ── */}
+
+      {/* Orbital track rings for category planets */}
+      <OrbitalRings
+        radii={categoryOrbits}
+        color="#38BDF8"
+        isMapMode={mode === "map"}
+      />
+
+      {/* Asteroid belt: debris between category orbits and tech ring */}
+      <AsteroidBelt
+        innerRadius={asteroidInner}
+        outerRadius={asteroidOuter}
+        count={1200}
+      />
+
+      {/* Outer tech ring — subtle thin glow */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <ringGeometry args={[techRingRadius - 0.08, techRingRadius + 0.08, 128]} />
+        <meshBasicMaterial color="#818CF8" transparent opacity={0.28} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* ── DATA LAYER: Connections and Nodes ── */}
+
+      {/* Relationship lines */}
       <ConnectionLines
         connections={connections}
         highlightedConnectionIds={highlightedConnectionIds}
@@ -194,57 +287,93 @@ export function GraphScene({
   return (
     <div className="w-full h-full relative cursor-grab active:cursor-grabbing">
       <Canvas
-        camera={{ position: [0, 20, 44], fov: 45, near: 0.1, far: 250 }}
+        camera={{ position: [0, 28, 58], fov: 52, near: 0.1, far: 600 }}
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.1,
         }}
         dpr={[1, 2]}
         onPointerDown={(e) => {
-          // If clicked directly on the canvas background, deselect
+          // Clicking bare canvas deselects
           if ((e.target as HTMLElement).tagName === "CANVAS") {
             onSelectNode(null);
           }
         }}
       >
-        {/* Subtle Fog for depth */}
-        <fog attach="fog" args={["#070809", 35, 120]} />
+        {/* Deep-space fog for infinite depth illusion */}
+        <fog attach="fog" args={["#020408", 55, 320]} />
 
-        {/* Ambient & Directed Lighting */}
-        <ambientLight intensity={0.65} />
-        <directionalLight position={[15, 25, 20]} intensity={1.2} color="#F1F3F2" />
-        <directionalLight position={[-15, -10, -15]} intensity={0.4} color="#38BDF8" />
-        <pointLight position={[0, 0, 0]} intensity={1.5} distance={18} color="#38BDF8" />
+        {/* ── LIGHTING ── */}
+        <ambientLight intensity={0.45} color="#8EC5FC" />
+        {/* Sun-like point light at center */}
+        <pointLight position={[0, 0, 0]} intensity={3.5} distance={30} color="#FDE68A" />
+        <pointLight position={[0, 0, 0]} intensity={1.2} distance={65} color="#38BDF8" />
+        {/* Rim / fill lights */}
+        <directionalLight position={[30, 40, 20]} intensity={0.9} color="#E0F2FE" />
+        <directionalLight position={[-25, -15, -20]} intensity={0.3} color="#818CF8" />
 
-        {/* Atmospheric particles and background grid */}
+        {/* ── DEEP SPACE BACKGROUND ── */}
+
+        {/* Distant star field — high count for immersive sky */}
+        <Stars
+          radius={280}
+          depth={60}
+          count={7000}
+          factor={3.5}
+          saturation={0.4}
+          fade
+          speed={0.4}
+        />
+
+        {/* Constellation patterns on the celestial sphere */}
+        <Constellations radius={200} />
+
+        {/* Nebula-like color clouds throughout space */}
+        <NebulaClouds />
+
+        {/* Inner atmospheric mist near center */}
         <AtmosphericEnvironment isIdle={!selectedNode} />
 
-        {/* Camera controller for smooth transitions */}
+        {/* ── CONTROLS & CAMERA ── */}
+
+        {/* Camera controller for smooth node-focus transitions */}
         <CameraController
           mode={mode}
           selectedNode={selectedNode}
           controlsRef={controlsRef}
         />
 
-        {/* Orbit Controls with enhanced touch support */}
+        {/* OrbitControls — optimized for trackpad + mouse */}
         <OrbitControls
           ref={controlsRef}
           enableDamping
-          dampingFactor={0.06}
-          rotateSpeed={0.65}
-          zoomSpeed={0.75}
-          panSpeed={0.5}
-          maxDistance={110}
-          minDistance={5}
-          maxPolarAngle={mode === "map" ? Math.PI / 4 : Math.PI / 1.7}
+          dampingFactor={0.055}
+          // Rotation
+          rotateSpeed={0.55}
+          // Zoom — works with trackpad pinch & scroll wheel
+          zoomSpeed={1.0}
+          enableZoom={true}
+          // Pan — two-finger drag on trackpad
+          panSpeed={0.6}
+          enablePan={true}
+          screenSpacePanning={true}
+          // Distance limits
+          maxDistance={220}
+          minDistance={4}
+          // Polar angle — allow full 3D vertical rotation
+          maxPolarAngle={mode === "map" ? Math.PI / 2.2 : Math.PI}
+          minPolarAngle={mode === "map" ? Math.PI / 4 : 0}
+          // Touch gestures
           touches={{
             ONE: THREE.TOUCH.ROTATE,
             TWO: THREE.TOUCH.DOLLY_PAN,
           }}
         />
 
-        {/* Knowledge Universe Group */}
+        {/* ── SCENE CONTENT ── */}
         <WorldContent
           nodes={nodes}
           connections={connections}
@@ -254,6 +383,7 @@ export function GraphScene({
           onSelectNode={onSelectNode}
           onOpenPreview={onOpenPreview}
           isModalActive={isModalActive}
+          mode={mode}
         />
       </Canvas>
     </div>
