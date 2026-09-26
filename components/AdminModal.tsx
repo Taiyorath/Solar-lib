@@ -80,7 +80,7 @@ export function AdminModal({ isOpen, onClose, onUnlock }: AdminModalProps) {
                     setPasscode(e.target.value);
                     if (error) setError(false);
                   }}
-                  placeholder="Enter admin passcode (default: taiyorath)"
+                  placeholder="Enter master passcode to unlock"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 focus:border-[#38BDF8] focus:outline-none focus:ring-1 focus:ring-[#38BDF8] text-sm text-[#F1F3F2] placeholder-[#7F8988]/50 font-mono-tech transition-all"
                   autoFocus
                 />

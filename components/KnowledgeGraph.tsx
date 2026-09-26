@@ -35,7 +35,7 @@ export function KnowledgeGraph() {
   const [isDbConnected, setIsDbConnected] = useState(false);
 
   // Admin permission state (Owner write-access vs Public visitor read-only)
-  const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_ADMIN_KEY || "taiyorath";
+  const ADMIN_PASSCODE = process.env.NEXT_PUBLIC_ADMIN_KEY || "8277353507";
   const [isAdmin, setIsAdmin] = useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
