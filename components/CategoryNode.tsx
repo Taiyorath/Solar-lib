@@ -11,9 +11,16 @@ interface CategoryNodeProps {
   isSelected: boolean;
   isDimmed: boolean;
   onSelect: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }
 
-export function CategoryNode({ node, isSelected, isDimmed, onSelect }: CategoryNodeProps) {
+export function CategoryNode({
+  node,
+  isSelected,
+  isDimmed,
+  onSelect,
+  isModalActive = false,
+}: CategoryNodeProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const wireRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
@@ -87,36 +94,39 @@ export function CategoryNode({ node, isSelected, isDimmed, onSelect }: CategoryN
       </mesh>
 
       {/* Technical HTML Tag (Crisp 1:1 scale, no ballooning) */}
-      <Html
-        position={[0, -node.size * 1.3, 0]}
-        center
-        style={{
-          transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-          opacity: isSelected ? 1 : hovered ? 0.95 : opacity * 0.8,
-          pointerEvents: "none",
-        }}
-      >
-        <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
-          <div
-            className="px-2 py-0.5 rounded border border-white/10 bg-[#070809]/90 backdrop-blur-md text-[10px] tracking-[0.16em] font-mono-tech font-medium flex items-center gap-1.5 shadow-md"
-            style={{
-              borderColor: hovered || isSelected ? node.color : "rgba(255,255,255,0.12)",
-              color: hovered || isSelected ? "#F1F3F2" : "#CBD5E1",
-            }}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ backgroundColor: node.color }}
-            />
-            <span>{node.categoryData?.code || node.label.toUpperCase()}</span>
-          </div>
-          {(hovered || isSelected) && (
-            <div className="text-[8px] tracking-wider font-mono-tech text-[#7F8988] mt-0.5 bg-black/70 px-1 rounded">
-              {node.sublabel}
+      {!isModalActive && (
+        <Html
+          position={[0, -node.size * 1.3, 0]}
+          center
+          zIndexRange={[10, 0]}
+          style={{
+            transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: isSelected ? 1 : hovered ? 0.95 : opacity * 0.8,
+            pointerEvents: "none",
+          }}
+        >
+          <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
+            <div
+              className="px-2 py-0.5 rounded border border-white/10 bg-[#070809]/90 backdrop-blur-md text-[10px] tracking-[0.16em] font-mono-tech font-medium flex items-center gap-1.5 shadow-md"
+              style={{
+                borderColor: hovered || isSelected ? node.color : "rgba(255,255,255,0.12)",
+                color: hovered || isSelected ? "#F1F3F2" : "#CBD5E1",
+              }}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: node.color }}
+              />
+              <span>{node.categoryData?.code || node.label.toUpperCase()}</span>
             </div>
-          )}
-        </div>
-      </Html>
+            {(hovered || isSelected) && (
+              <div className="text-[8px] tracking-wider font-mono-tech text-[#7F8988] mt-0.5 bg-black/70 px-1 rounded">
+                {node.sublabel}
+              </div>
+            )}
+          </div>
+        </Html>
+      )}
     </group>
   );
 }

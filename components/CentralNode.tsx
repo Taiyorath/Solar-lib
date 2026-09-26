@@ -10,9 +10,10 @@ interface CentralNodeProps {
   node: GraphNode;
   isDimmed: boolean;
   onSelect: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }
 
-export function CentralNode({ node, isDimmed, onSelect }: CentralNodeProps) {
+export function CentralNode({ node, isDimmed, onSelect, isModalActive = false }: CentralNodeProps) {
   const coreRef = useRef<THREE.Mesh>(null);
   const ring1Ref = useRef<THREE.Group>(null);
   const ring2Ref = useRef<THREE.Group>(null);
@@ -121,24 +122,27 @@ export function CentralNode({ node, isDimmed, onSelect }: CentralNodeProps) {
       </group>
 
       {/* Technical label attached to the core */}
-      <Html
-        position={[0, -node.size * 1.5, 0]}
-        center
-        style={{
-          transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
-          opacity: opacity,
-          pointerEvents: "none",
-        }}
-      >
-        <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
-          <div className="px-2.5 py-0.5 rounded border border-white/20 bg-[#070809]/90 backdrop-blur-md text-[10px] tracking-[0.22em] font-mono-tech text-[#F1F3F2] font-semibold shadow-lg">
-            {node.label}
+      {!isModalActive && (
+        <Html
+          position={[0, -node.size * 1.5, 0]}
+          center
+          zIndexRange={[10, 0]}
+          style={{
+            transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: opacity,
+            pointerEvents: "none",
+          }}
+        >
+          <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
+            <div className="px-2.5 py-0.5 rounded border border-white/20 bg-[#070809]/90 backdrop-blur-md text-[10px] tracking-[0.22em] font-mono-tech text-[#F1F3F2] font-semibold shadow-lg">
+              {node.label}
+            </div>
+            <div className="text-[8px] tracking-widest font-mono-tech text-[#7F8988] mt-0.5 uppercase">
+              {node.sublabel}
+            </div>
           </div>
-          <div className="text-[8px] tracking-widest font-mono-tech text-[#7F8988] mt-0.5 uppercase">
-            {node.sublabel}
-          </div>
-        </div>
-      </Html>
+        </Html>
+      )}
     </group>
   );
 }

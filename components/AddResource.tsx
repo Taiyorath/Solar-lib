@@ -178,7 +178,7 @@ export function AddResource({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl rounded-t-3xl sm:rounded-2xl glass-panel-glow p-5 sm:p-8 pb-8 sm:pb-8 shadow-2xl border-t sm:border border-white/15 max-h-[92vh] overflow-y-auto animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
         {/* Mobile grab handle */}
         <div className="sm:hidden w-10 h-1 bg-white/25 rounded-full mx-auto mb-3" />

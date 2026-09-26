@@ -36,7 +36,7 @@ export function AdminModal({ isOpen, onClose, onUnlock }: AdminModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
       <div className="relative w-full max-w-md rounded-2xl glass-panel-glow border border-white/10 bg-[#0D1114]/95 p-6 shadow-2xl text-[#F1F3F2]">
         {/* Close Button */}
         <button

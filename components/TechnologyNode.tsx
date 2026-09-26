@@ -11,9 +11,16 @@ interface TechnologyNodeProps {
   isSelected: boolean;
   isDimmed: boolean;
   onSelect: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }
 
-export function TechnologyNode({ node, isSelected, isDimmed, onSelect }: TechnologyNodeProps) {
+export function TechnologyNode({
+  node,
+  isSelected,
+  isDimmed,
+  onSelect,
+  isModalActive = false,
+}: TechnologyNodeProps) {
   const meshRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
 
@@ -68,36 +75,39 @@ export function TechnologyNode({ node, isSelected, isDimmed, onSelect }: Technol
       </mesh>
 
       {/* Technical HTML Tag (Crisp 1:1 scale) */}
-      <Html
-        position={[0, -node.size * 1.2, 0]}
-        center
-        style={{
-          transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-          opacity: (hovered || isSelected ? 1 : 0.75) * opacity,
-          pointerEvents: "none",
-        }}
-      >
-        <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
-          <div
-            className={`px-2 py-0.5 rounded text-[9px] tracking-wider font-mono-tech transition-all border flex items-center gap-1.5 shadow-md ${
-              isSelected
-                ? "bg-[#0D1114] border-white text-white ring-1 ring-white/30"
-                : hovered
-                ? "bg-[#0D1114]/90 border-white/30 text-[#F1F3F2]"
-                : "bg-[#070809]/80 border-white/10 text-[#7F8988]"
-            }`}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-sm"
-              style={{ backgroundColor: node.color }}
-            />
-            {node.label}
+      {!isModalActive && (
+        <Html
+          position={[0, -node.size * 1.2, 0]}
+          center
+          zIndexRange={[10, 0]}
+          style={{
+            transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: (hovered || isSelected ? 1 : 0.75) * opacity,
+            pointerEvents: "none",
+          }}
+        >
+          <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
+            <div
+              className={`px-2 py-0.5 rounded text-[9px] tracking-wider font-mono-tech transition-all border flex items-center gap-1.5 shadow-md ${
+                isSelected
+                  ? "bg-[#0D1114] border-white text-white ring-1 ring-white/30"
+                  : hovered
+                  ? "bg-[#0D1114]/90 border-white/30 text-[#F1F3F2]"
+                  : "bg-[#070809]/80 border-white/10 text-[#7F8988]"
+              }`}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-sm"
+                style={{ backgroundColor: node.color }}
+              />
+              {node.label}
+            </div>
+            <div className="text-[8px] tracking-widest font-mono-tech text-[#4E5756] mt-0.5 uppercase">
+              TECH ENTITY
+            </div>
           </div>
-          <div className="text-[8px] tracking-widest font-mono-tech text-[#4E5756] mt-0.5 uppercase">
-            TECH ENTITY
-          </div>
-        </div>
-      </Html>
+        </Html>
+      )}
     </group>
   );
 }

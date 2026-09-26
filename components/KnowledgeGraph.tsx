@@ -409,6 +409,10 @@ export function KnowledgeGraph() {
     soundEngine.playNodeSelect();
   }, []);
 
+  const isModalActive = Boolean(
+    isAdminModalOpen || isAddModalOpen || previewResource || isFilterOpen
+  );
+
   return (
     <main className={`relative w-screen h-screen ${is2DMode ? "overflow-y-auto select-auto" : "overflow-hidden select-none"} bg-[#070809]`}>
       {/* Background Subtle Architectural Grid */}
@@ -488,6 +492,7 @@ export function KnowledgeGraph() {
             isDimmed={isDimmed}
             onSelectNode={handleSelectNode}
             onOpenPreview={handleOpenPreview}
+            isModalActive={isModalActive}
           />
         </div>
       )}

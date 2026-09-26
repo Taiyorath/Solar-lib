@@ -22,6 +22,7 @@ interface GraphSceneProps {
   isDimmed: (id: string) => boolean;
   onSelectNode: (node: GraphNode | null) => void;
   onOpenPreview: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }
 
 // Background atmospheric ambient particles and distant grid
@@ -85,6 +86,7 @@ function WorldContent({
   isDimmed,
   onSelectNode,
   onOpenPreview,
+  isModalActive = false,
 }: {
   nodes: GraphNode[];
   connections: GraphConnection[];
@@ -93,6 +95,7 @@ function WorldContent({
   isDimmed: (id: string) => boolean;
   onSelectNode: (node: GraphNode) => void;
   onOpenPreview: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
@@ -123,6 +126,7 @@ function WorldContent({
               node={node}
               isDimmed={dimmed}
               onSelect={onSelectNode}
+              isModalActive={isModalActive}
             />
           );
         }
@@ -135,6 +139,7 @@ function WorldContent({
               isSelected={isSelected}
               isDimmed={dimmed}
               onSelect={onSelectNode}
+              isModalActive={isModalActive}
             />
           );
         }
@@ -148,6 +153,7 @@ function WorldContent({
               isDimmed={dimmed}
               onSelect={onSelectNode}
               onDoubleClick={onOpenPreview}
+              isModalActive={isModalActive}
             />
           );
         }
@@ -160,6 +166,7 @@ function WorldContent({
               isSelected={isSelected}
               isDimmed={dimmed}
               onSelect={onSelectNode}
+              isModalActive={isModalActive}
             />
           );
         }
@@ -180,6 +187,7 @@ export function GraphScene({
   isDimmed,
   onSelectNode,
   onOpenPreview,
+  isModalActive = false,
 }: GraphSceneProps) {
   const controlsRef = useRef<any>(null);
 
@@ -245,6 +253,7 @@ export function GraphScene({
           isDimmed={isDimmed}
           onSelectNode={onSelectNode}
           onOpenPreview={onOpenPreview}
+          isModalActive={isModalActive}
         />
       </Canvas>
     </div>

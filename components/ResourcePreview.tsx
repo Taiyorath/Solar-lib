@@ -21,7 +21,7 @@ export function ResourcePreview({
   if (!isOpen || !resource) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-8 bg-black/80 backdrop-blur-xl animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-8 bg-black/85 backdrop-blur-xl animate-in fade-in duration-200">
       {/* Floating Browser Frame */}
       <div className="relative w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-2xl bg-[#0D1114] border-t sm:border border-white/15 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-200">
         {/* Mobile grab handle */}

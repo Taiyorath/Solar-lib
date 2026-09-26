@@ -12,6 +12,7 @@ interface ResourceNodeProps {
   isDimmed: boolean;
   onSelect: (node: GraphNode) => void;
   onDoubleClick: (node: GraphNode) => void;
+  isModalActive?: boolean;
 }
 
 export function ResourceNode({
@@ -20,6 +21,7 @@ export function ResourceNode({
   isDimmed,
   onSelect,
   onDoubleClick,
+  isModalActive = false,
 }: ResourceNodeProps) {
   const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
@@ -328,35 +330,38 @@ export function ResourceNode({
       )}
 
       {/* Crisp Technical HUD Label (Fixed crisp screen pixels, no ballooning) */}
-      <Html
-        position={[0, -0.85, 0]}
-        center
-        style={{
-          transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-          opacity: (hovered || isSelected ? 1 : 0.75) * opacity,
-          pointerEvents: "none",
-        }}
-      >
-        <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
-          <div
-            className={`px-2 py-0.5 rounded text-[10px] font-mono-tech transition-all border flex items-center gap-1.5 shadow-md ${
-              isSelected
-                ? "bg-[#0D1114]/95 border-[#38BDF8] text-[#F1F3F2] shadow-[0_0_15px_-2px_rgba(56,189,248,0.5)] font-bold"
-                : hovered
-                ? "bg-[#0D1114]/90 border-white/30 text-[#F1F3F2]"
-                : "bg-[#070809]/80 border-white/10 text-[#CBD5E1]"
-            }`}
-          >
-            {isFavorite && <span className="text-[#F59E0B] text-[9px]">★</span>}
-            <span>{node.label}</span>
-          </div>
-          {isSelected && (
-            <div className="text-[8px] tracking-widest font-mono-tech text-[#7F8988] mt-0.5 uppercase bg-black/80 px-1 rounded border border-white/5">
-              {node.sublabel}
+      {!isModalActive && (
+        <Html
+          position={[0, -0.85, 0]}
+          center
+          zIndexRange={[10, 0]}
+          style={{
+            transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: (hovered || isSelected ? 1 : 0.75) * opacity,
+            pointerEvents: "none",
+          }}
+        >
+          <div className="flex flex-col items-center select-none text-center whitespace-nowrap">
+            <div
+              className={`px-2 py-0.5 rounded text-[10px] font-mono-tech transition-all border flex items-center gap-1.5 shadow-md ${
+                isSelected
+                  ? "bg-[#0D1114]/95 border-[#38BDF8] text-[#F1F3F2] shadow-[0_0_15px_-2px_rgba(56,189,248,0.5)] font-bold"
+                  : hovered
+                  ? "bg-[#0D1114]/90 border-white/30 text-[#F1F3F2]"
+                  : "bg-[#070809]/80 border-white/10 text-[#CBD5E1]"
+              }`}
+            >
+              {isFavorite && <span className="text-[#F59E0B] text-[9px]">★</span>}
+              <span>{node.label}</span>
             </div>
-          )}
-        </div>
-      </Html>
+            {isSelected && (
+              <div className="text-[8px] tracking-widest font-mono-tech text-[#7F8988] mt-0.5 uppercase bg-black/80 px-1 rounded border border-white/5">
+                {node.sublabel}
+              </div>
+            )}
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
