@@ -24,9 +24,28 @@ export function OrbitalRings({
     }
   });
 
+  // Build radial guide lines as primitive THREE.Line objects to avoid SVG <line> type conflict
+  const radialLines = useMemo(() => {
+    const maxR = radii[radii.length - 1] + 6;
+    return [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+      const rad = (deg * Math.PI) / 180;
+      const points = [
+        new THREE.Vector3(Math.cos(rad) * 6, 0, Math.sin(rad) * 6),
+        new THREE.Vector3(Math.cos(rad) * maxR, 0, Math.sin(rad) * maxR),
+      ];
+      const geo = new THREE.BufferGeometry().setFromPoints(points);
+      const mat = new THREE.LineBasicMaterial({
+        color: "#38BDF8",
+        transparent: true,
+        opacity: isMapMode ? 0.18 : 0.08,
+      });
+      return new THREE.Line(geo, mat);
+    });
+  }, [radii, isMapMode]);
+
   return (
     <group ref={ringsRef} position={[0, -0.15, 0]}>
-      {/* Concentric Celestial Orbit Tracks (Like Solar System Planetary Orbits) */}
+      {/* Concentric Celestial Orbit Tracks */}
       {radii.map((radius, i) => (
         <group key={`orbit-ring-${radius}`}>
           {/* Main glowing orbital path */}
@@ -40,7 +59,7 @@ export function OrbitalRings({
             />
           </mesh>
 
-          {/* Faint outer boundary glow for depth */}
+          {/* Faint outer boundary glow */}
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[radius - 0.25, radius + 0.25, 96]} />
             <meshBasicMaterial
@@ -53,26 +72,10 @@ export function OrbitalRings({
         </group>
       ))}
 
-      {/* Astronomical Radial Coordinate Grid Lines (Like in Image 2) */}
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const maxR = radii[radii.length - 1] + 6;
-        const points = [
-          new THREE.Vector3(Math.cos(rad) * 6, 0, Math.sin(rad) * 6),
-          new THREE.Vector3(Math.cos(rad) * maxR, 0, Math.sin(rad) * maxR),
-        ];
-        const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
-
-        return (
-          <line key={`radial-${deg}`} geometry={lineGeo}>
-            <lineBasicMaterial
-              color="#38BDF8"
-              transparent
-              opacity={isMapMode ? 0.18 : 0.08}
-            />
-          </line>
-        );
-      })}
+      {/* Astronomical Radial Coordinate Grid Lines (using primitive to avoid SVG conflict) */}
+      {radialLines.map((lineObj, i) => (
+        <primitive key={`radial-${i}`} object={lineObj} />
+      ))}
     </group>
   );
 }
