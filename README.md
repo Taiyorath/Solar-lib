@@ -176,8 +176,8 @@ Engineered entirely with the native **Web Audio API** with zero external `.mp3` 
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Taiyorath/lib.git
-cd lib
+git clone https://github.com/Taiyorath/lib--main-.git
+cd lib--main-
 ```
 
 ### 2. Install Dependencies
@@ -231,7 +231,7 @@ npm start
 
 The application is fully optimized for zero-configuration deployment on **Vercel**:
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Taiyorath/lib)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Taiyorath/lib--main-)
 
 1. Connect your repository to Vercel.
 2. In the Vercel Project Settings, add the environment variables defined in `.env.local`.
@@ -256,7 +256,7 @@ The **MIT License** on GitHub is a short, permissive open-source software licens
 
 #### How to Add an MIT License on GitHub
 You can add an MIT License to your GitHub repository in under a minute directly through the browser:
-1. Go to your repository on [GitHub.com](https://github.com/Taiyorath/lib).
+1. Go to your repository on [GitHub.com](https://github.com/Taiyorath/lib--main-).
 2. Click the **Add file** dropdown menu near the top right of your file list and select **Create new file**.
 3. Type `LICENSE` (in all caps) into the file name field.
 4. Click the **Choose a license template** button that appears on the right side of the screen.
