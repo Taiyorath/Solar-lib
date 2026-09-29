@@ -239,12 +239,42 @@ The application is fully optimized for zero-configuration deployment on **Vercel
 
 ---
 
-## 📄 License
+## 📄 License & Open-Source Guide
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+Distributed under the **MIT License**. See the full text in [`LICENSE`](LICENSE).
+
+### What is the MIT License in GitHub?
+
+The **MIT License** on GitHub is a short, permissive open-source software license that lets anyone use, modify, distribute, and sell your code with almost no restrictions.
+
+#### Key Rules and Permissions
+* **Free Use**: Anyone can use your code for personal, academic, or commercial projects.
+* **Modifications**: Anyone can change, rewrite, adapt, or build upon your code.
+* **Distribution**: Users can share copies or sell software that includes your code.
+* **Attribution Requirement**: Users must include your original copyright notice and a copy of the MIT license in their project.
+* **No Warranty**: The software is provided *"as is"*, meaning you have zero liability if the code breaks or causes damage.
+
+#### How to Add an MIT License on GitHub
+You can add an MIT License to your GitHub repository in under a minute directly through the browser:
+1. Go to your repository on [GitHub.com](https://github.com/Taiyorath/lib).
+2. Click the **Add file** dropdown menu near the top right of your file list and select **Create new file**.
+3. Type `LICENSE` (in all caps) into the file name field.
+4. Click the **Choose a license template** button that appears on the right side of the screen.
+5. Select **MIT License** from the list of licenses on the left.
+6. Review the text, ensure your name and the current year are correct in the copyright line, and click **Review and submit**.
+7. Scroll down to the bottom, type a commit message (like *"docs: add MIT License"*), and click **Commit changes**.
+
+Your repository will now display a **"View license"** shortcut on its homepage, letting visitors know your code is open source.
+
+#### References & Further Reading
+* [Licensing a repository — GitHub Docs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+* [What do all these licenses mean, in layman's terms? — Reddit r/github](https://www.reddit.com/r/github/comments/92xzay/what_do_all_these_licenses_mean_in_laymans_terms/)
+* [MIT License Guide — LibGuides / Creative Commons & Open Software](https://pitt.libguides.com/openlicensing/MIT)
+* [Official MIT License Specification — mit-license.org](https://mit-license.org/)
 
 ---
 
 <p align="center">
   Crafted with care for creative technologists, graphics programmers, and digital archivists.
 </p>
+
